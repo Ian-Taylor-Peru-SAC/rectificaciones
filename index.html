@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rectificaciones de Exportación · CMA CGM</title>
+<meta name="description" content="Solicite y consulte rectificaciones del manifiesto de carga de exportación (BL) de la línea CMA CGM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0b2545; --navy-2:#13315c; --accent:#d62839; --accent-soft:#fdecee;
+    --teal:#0f766e; --teal-soft:#e6f4f2; --amber:#b45309; --amber-soft:#fef6e7;
+    --ink:#1b2430; --muted:#5b6675; --line:#dfe3ea; --bg:#f5f7fa; --card:#fff;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  a{color:var(--navy-2)}
+  header{background:var(--navy);color:#fff}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .mark{width:38px;height:38px;border-radius:9px;background:var(--accent);display:grid;place-items:center;font-weight:700;font-size:15px}
+  .brand h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.2px}
+  .brand small{display:block;color:#b9c4d6;font-weight:400;font-size:13px}
+  .help{color:#cfd8e6;font-size:13px;text-align:right}
+  .help a{color:#fff}
+  nav{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
+  nav button{background:none;border:0;color:#cfd8e6;font:inherit;font-weight:600;font-size:14px;padding:12px 16px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
+  nav button[aria-selected="true"]{background:var(--bg);color:var(--navy)}
+  nav button:hover:not([aria-selected="true"]){color:#fff;background:rgba(255,255,255,.06)}
+  main{padding:28px 0 60px}
+  section[hidden]{display:none}
+  .intro{margin:0 0 22px}
+  .intro h2{margin:0 0 4px;font-size:24px}
+  .intro p{margin:0;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:18px}
+  .card h3{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:10px}
+  .card h3 .n{width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;display:grid;place-items:center;flex:none}
+  .card h4{margin:18px 0 10px;font-size:14px}
+  .card .sub{margin:0 0 16px;color:var(--muted);font-size:14px}
+  .grid{display:grid;gap:14px 16px;grid-template-columns:repeat(2,1fr)}
+  .grid.g3{grid-template-columns:repeat(3,1fr)}
+  .full{grid-column:1/-1}
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+  .req{color:var(--accent)}
+  .opt{color:var(--muted);font-weight:400}
+  input,select,textarea{width:100%;font:inherit;font-size:14px;padding:10px 12px;border:1px solid #cdd3dd;border-radius:8px;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid #9db7e0;border-color:#6d8fc4}
+  input[readonly]{background:#f2f4f7;color:var(--muted)}
+  textarea{min-height:70px;resize:vertical}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .note{border-radius:10px;padding:12px 14px;font-size:13.5px;margin-top:14px}
+  .note.info{background:var(--teal-soft);color:#0b4f4a}
+  .note.warn{background:var(--amber-soft);color:#7a3d06}
+  .note.err{background:var(--accent-soft);color:#8f1622}
+  .divider{border:0;border-top:1px solid var(--line);margin:20px 0 16px}
+  .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13.5px;margin:0}
+  .check input{width:auto;margin-top:3px}
+  /* Correcciones */
+  .corr{padding:14px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;background:#fbfcfd}
+  .corr-row{display:grid;grid-template-columns:1fr 1.3fr 1.3fr auto;gap:10px;align-items:end}
+  .corr .del{background:#fff;border:1px solid var(--line);border-radius:8px;width:40px;height:41px;cursor:pointer;color:var(--muted);font-size:18px}
+  .corr .del:hover{color:var(--accent);border-color:var(--accent)}
+  .corr .docs{margin-top:10px;font-size:13px;background:#fff;border-left:3px solid var(--teal);padding:8px 12px;border-radius:0 8px 8px 0}
+  .corr .docs b{display:block;font-size:12px;color:var(--teal);margin-bottom:2px}
+  .corr .docs ul{margin:0;padding-left:18px}
+  .corr .docs:empty{display:none}
+  .corr .otro{margin-top:10px}
+  /* Botones */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:600;font-size:14px;border-radius:9px;padding:11px 18px;cursor:pointer;border:1px solid transparent;text-decoration:none}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.primary:hover{background:#b81f2e}
+  .btn.primary:disabled{opacity:.6;cursor:wait}
+  .btn.ghost{background:#fff;border-color:#cdd3dd;color:var(--ink)}
+  .btn.ghost:hover{border-color:var(--navy-2)}
+  .btn.sm{padding:7px 12px;font-size:13px}
+  .btn.link{background:none;color:var(--navy-2);padding:6px 0}
+  .actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  /* Adjuntos */
+  .upload{border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+  .upload-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .upload-head b{font-size:14px}
+  .upload-head p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+  .upload input[type=file]{padding:8px;background:#fbfcfd;border-style:dashed}
+  .upload ul{list-style:none;padding:0;margin:8px 0 0;font-size:13px}
+  .upload li{display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.4px;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle}
+  .tag.must{background:var(--accent-soft);color:var(--accent)}
+  .checklist{margin:0;padding:0;list-style:none;font-size:13.5px}
+  .checklist li{padding:4px 0 4px 24px;position:relative}
+  .checklist li::before{content:"□";position:absolute;left:4px;color:var(--teal)}
+  .checklist li.head{padding-left:0;font-weight:600;margin-top:8px}
+  .checklist li.head::before{content:none}
+  /* Pago */
+  .pay{display:grid;grid-template-columns:1fr 1.3fr;gap:16px}
+  .amount{background:var(--navy);color:#fff;border-radius:10px;padding:18px}
+  .amount .big{font-size:30px;font-weight:700;margin:2px 0}
+  .amount small{color:#b9c4d6}
+  .bank{border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14px}
+  .bank div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .bank div:last-child{border:0}
+  .bank span{color:var(--muted);font-size:13px}
+  .bank code{font-family:ui-monospace,Consolas,monospace;font-size:14px;font-weight:600}
+  .copy{background:none;border:1px solid var(--line);border-radius:6px;font-size:11px;padding:3px 8px;cursor:pointer;color:var(--navy-2);margin-left:6px}
+  .trap{position:absolute;left:-9999px}
+  .yn{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+  .yn p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+  .yn .opts{display:flex;gap:6px}
+  .yn .opts label{margin:0;display:flex;align-items:center;gap:6px;border:1px solid #cdd3dd;border-radius:8px;padding:7px 14px;font-weight:600;cursor:pointer}
+  .yn .opts input{width:auto;margin:0}
+  .yn .opts label:has(input:checked){border-color:var(--navy-2);background:#f0f4fb}
+  .tipo{display:flex;gap:14px;align-items:center;border-radius:10px;padding:14px 16px;margin-top:14px}
+  .tipo .ico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px;flex:none}
+  .tipo b{display:block;font-size:15px}
+  .tipo span{font-size:13px}
+  .tipo.auto{background:var(--teal-soft);color:#0b4f4a}.tipo.auto .ico{background:#fff;color:var(--teal)}
+  .tipo.exp{background:var(--amber-soft);color:#7a3d06}.tipo.exp .ico{background:#fff;color:var(--amber)}
+  .tipo.pend{background:#eef1f6;color:var(--muted)}.tipo.pend .ico{background:#fff}
+  .types{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .types .card{margin:0}
+  /* Éxito */
+  .success{text-align:center;padding:36px 22px}
+  .success .ok{width:56px;height:56px;border-radius:50%;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-size:28px;margin:0 auto 12px}
+  .code{font-size:28px;font-weight:700;letter-spacing:1.5px;background:var(--bg);display:inline-block;padding:10px 20px;border-radius:10px;margin:10px 0}
+  /* Estado */
+  .lookup{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+  .status-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .badge{display:inline-block;padding:5px 12px;border-radius:99px;font-size:13px;font-weight:600;background:#eef1f6;color:var(--navy)}
+  .badge.Completada,.badge.AprobadaporAduanas{background:var(--teal-soft);color:var(--teal)}
+  .badge.Observada{background:var(--amber-soft);color:var(--amber)}
+  .badge.Rechazada{background:var(--accent-soft);color:var(--accent)}
+  .steps{display:flex;margin:22px 0 6px}
+  .steps div{flex:1;text-align:center;font-size:12px;color:var(--muted);position:relative;padding-top:22px}
+  .steps div::before{content:"";position:absolute;top:6px;left:50%;width:12px;height:12px;border-radius:50%;background:#d3d9e3;transform:translateX(-50%);z-index:1}
+  .steps div::after{content:"";position:absolute;top:11px;left:-50%;width:100%;height:2px;background:#d3d9e3}
+  .steps div:first-child::after{display:none}
+  .steps div.done{color:var(--ink);font-weight:600}
+  .steps div.done::before,.steps div.done::after{background:var(--teal)}
+  .kv{display:grid;grid-template-columns:180px 1fr;gap:8px 14px;font-size:14px;margin-top:14px}
+  .kv dt{color:var(--muted)}
+  .kv dd{margin:0;white-space:pre-line}
+  /* Guía */
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .flow div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .flow b{display:block;font-size:12px;color:var(--accent);letter-spacing:.5px}
+  .flow h4{margin:4px 0;font-size:14.5px}
+  .flow p{margin:0;font-size:13px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);background:#f8f9fb}
+  td ul{margin:0;padding-left:18px}
+  td:first-child{font-weight:600;width:28%}
+  .tpl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .tpl a{display:block;border:1px solid var(--line);border-radius:10px;padding:14px;text-decoration:none;color:var(--ink)}
+  .tpl a:hover{border-color:var(--navy-2)}
+  .tpl b{display:block}
+  .tpl span{font-size:12px;color:var(--muted)}
+  details{border-bottom:1px solid var(--line);padding:12px 0}
+  details summary{cursor:pointer;font-weight:600;font-size:14.5px}
+  details p{margin:8px 0 0;color:var(--muted);font-size:14px}
+  footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:13px}
+  .demo{background:var(--amber-soft);color:#7a3d06;font-size:13px;text-align:center;padding:8px}
+  #print-area{display:none}
+  @media (max-width:760px){
+    .grid,.grid.g3,.lookup,.pay,.types{grid-template-columns:1fr}
+    .flow,.tpl{grid-template-columns:1fr 1fr}
+    .corr-row{grid-template-columns:1fr}
+    .corr .del{width:100%}
+    .help{display:none}
+    .kv{grid-template-columns:1fr}
+    .kv dt{margin-top:6px}
+    td:first-child{width:auto}
+  }
+  @media print{
+    body{background:#fff}
+    header,main,footer,.demo{display:none!important}
+    #print-area{display:block;padding:10px 20px;font-size:12.5px}
+    #print-area h1{font-size:18px;margin:0}
+    #print-area table{font-size:12px}
+    #print-area td,#print-area th{border:1px solid #ccc;padding:6px;width:auto;font-weight:400}
+    #print-area th{font-weight:700}
+  }
+</style>
+</head>
+<body>
+
+<div class="demo" id="demo-banner" hidden>Modo demostración: falta configurar la URL de Apps Script. Las solicitudes no se guardan.</div>
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="mark">RX</div>
+        <div>
+          <h1>Rectificaciones de Exportación</h1>
+          <small>Manifiesto de carga · Línea CMA CGM</small>
+        </div>
+      </div>
+      <div class="help">¿Dudas? <a id="contact-mail" href="#"></a><br><span id="contact-phone"></span></div>
+    </div>
+    <nav role="tablist">
+      <button role="tab" aria-selected="true" data-tab="solicitar">Solicitar rectificación</button>
+      <button role="tab" aria-selected="false" data-tab="estado">Consultar estado</button>
+      <button role="tab" aria-selected="false" data-tab="guia">Requisitos y plantillas</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ SOLICITAR ============ -->
+  <section id="tab-solicitar">
+    <div class="intro">
+      <h2>Solicitud de rectificación del manifiesto de exportación</h2>
+      <p>La referencia de toda rectificación es el <b>número de BL</b>: un formulario por BL, con todos los datos que necesite rectificar. Los campos con <span class="req">*</span> son obligatorios.</p>
+    </div>
+
+    <form id="form" novalidate>
+      <input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <!-- 1 -->
+      <div class="card">
+        <h3><span class="n">1</span>Datos del solicitante y facturación</h3>
+        <p class="sub">Empresa exportadora o agente que solicita la rectificación.</p>
+        <div class="grid">
+          <div><label>Empresa / Exportador <span class="req">*</span></label><input name="empresa" required></div>
+          <div><label>RUC <span class="req">*</span></label><input name="ruc" inputmode="numeric" maxlength="11" required><div class="hint">11 dígitos</div></div>
+          <div><label>Nombre del contacto <span class="req">*</span></label><input name="contacto" required></div>
+          <div><label>Correo <span class="req">*</span></label><input name="correo" type="email" required><div class="hint">Aquí recibirá el código y los avisos de estado</div></div>
+          <div><label>Teléfono <span class="opt">(opcional)</span></label><input name="telefono" type="tel"></div>
+        </div>
+        <hr class="divider">
+        <div class="actions" style="margin-bottom:12px">
+          <b style="font-size:14px">Datos para la factura</b>
+          <label class="check"><input type="checkbox" id="same-billing"> Facturar a la misma empresa solicitante</label>
+        </div>
+        <div class="grid">
+          <div><label>RUC a facturar <span class="req">*</span></label><input name="fact_ruc" inputmode="numeric" maxlength="11" required></div>
+          <div><label>Razón social a facturar <span class="req">*</span></label><input name="fact_razon" required></div>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="card">
+        <h3><span class="n">2</span>Datos del embarque</h3>
+        <p class="sub">El número de BL es la referencia de la rectificación.</p>
+        <div class="grid g3">
+          <div><label>Aduana <span class="req">*</span></label><select name="aduana" required><option value="">Seleccione…</option></select></div>
+          <div><label>Número de BL <span class="req">*</span></label><input name="bl" required style="text-transform:uppercase"></div>
+          <div><label>Nave / Viaje <span class="req">*</span></label><input name="nave" required style="text-transform:uppercase"></div>
+          <div><label>Fecha de embarque / zarpe <span class="req">*</span></label><input name="etd" type="date" required></div>
+          <div><label>N° de manifiesto <span class="opt">(opcional)</span></label><input name="manifiesto" placeholder="Ej. 2026-01234"></div>
+          <div><label>Detalle <span class="opt">(opcional)</span></label><input name="detalle"></div>
+        </div>
+
+        <h4 style="margin-top:22px">Tipo de rectificación</h4>
+        <div class="yn">
+          <div><b>¿El BL está datado?</b><p>La declaración de exportación definitiva ya regularizó (datado) este BL.</p></div>
+          <div class="opts"><label><input type="radio" name="datado" value="si"> Sí</label><label><input type="radio" name="datado" value="no"> No</label></div>
+        </div>
+        <div class="yn">
+          <div><b>¿El BL está desglosado?</b><p>El BL ya tiene documentos de transporte hijos (desglose) transmitidos.</p></div>
+          <div class="opts"><label><input type="radio" name="desglosado" value="si"> Sí</label><label><input type="radio" name="desglosado" value="no"> No</label></div>
+        </div>
+        <div class="yn">
+          <div><b>¿Fue embarcado hace más de 30 días?</b><p id="dias-text">Se calcula con la fecha de embarque / zarpe.</p></div>
+          <div class="opts"><b id="dias-res" style="font-size:14px">—</b></div>
+        </div>
+        <div class="tipo pend" id="tipo-box"><div class="ico">?</div><div><b id="tipo-title">Responda las preguntas</b><span id="tipo-desc">Con sus respuestas sabremos si la rectificación es automática o vía expediente.</span></div></div>
+      </div>
+
+      <!-- 3 -->
+      <div class="card">
+        <h3><span class="n">3</span>Datos a rectificar</h3>
+        <p class="sub">Agregue un bloque por cada dato a rectificar. Debajo verá los documentos sustentatorios que debe adjuntar para ese dato.</p>
+        <div id="corr-list"></div>
+        <button type="button" class="btn link" id="add-corr">+ Agregar otro dato a rectificar</button>
+        <div style="margin-top:14px"><label>Motivo / comentarios <span class="opt">(opcional)</span></label><textarea name="motivo" placeholder="Ej. Error en la razón social del consignatario según factura comercial."></textarea></div>
+      </div>
+
+      <!-- 4 -->
+      <div class="card">
+        <h3><span class="n">4</span>Pago del servicio</h3>
+        <p class="sub">Pago administrativo por cada BL. Realice el depósito o la transferencia antes de enviar la solicitud.</p>
+        <div class="pay">
+          <div class="amount">
+            <small>Monto por B/L</small>
+            <div class="big" id="pay-total"></div>
+            <small id="pay-detail"></small>
+          </div>
+          <div class="bank" id="bank"></div>
+        </div>
+        <div class="grid" style="margin-top:16px">
+          <div><label>N° de operación <span class="req">*</span></label><input name="pago_operacion" required></div>
+          <div><label>Fecha de pago <span class="req">*</span></label><input name="pago_fecha" type="date" required></div>
+        </div>
+      </div>
+
+      <!-- 5 -->
+      <div class="card">
+        <h3><span class="n">5</span>Documentos</h3>
+        <p class="sub">Formatos: PDF, imagen, Word o Excel. Máximo <span id="max-mb"></span> MB en total.</p>
+
+        <div class="upload" data-slot="plantilla" id="slot-plantilla" hidden>
+          <div class="upload-head">
+            <div><b>Plantilla del expediente de exportación</b><span class="tag must">OBLIGATORIO · VÍA EXPEDIENTE</span>
+              <p id="tpl-text">Seleccione primero la aduana. Descargue la plantilla prellenada, revísela y adjúntela.</p></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn ghost sm" id="tpl-fill" disabled>Descargar prellenada (Word)</button>
+              <a class="btn ghost sm" id="tpl-original" href="#" download hidden>Plantilla en blanco</a>
+            </div>
+          </div>
+          <input type="file" accept=".doc,.docx,.pdf">
+          <ul></ul>
+        </div>
+
+        <div class="upload" data-slot="pago">
+          <div class="upload-head">
+            <div><b>Constancia de pago</b><span class="tag must">OBLIGATORIO</span><p>Voucher del depósito o de la transferencia.</p></div>
+          </div>
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png">
+          <ul></ul>
+        </div>
+
+        <div class="upload" data-slot="sustento">
+          <div class="upload-head">
+            <div><b>Documentos sustentatorios</b><span class="tag must">OBLIGATORIO</span><p>Según los datos que va a rectificar:</p></div>
+          </div>
+          <ul class="checklist" id="doc-checklist"><li>Seleccione los datos a rectificar en el paso 3.</li></ul>
+          <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx" style="margin-top:10px">
+          <ul></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="check"><input type="checkbox" id="acepto">
+          <span>Declaro que la información y los documentos adjuntos son correctos, y que he realizado el pago administrativo por este B/L.</span></label>
+        <div class="note err" id="form-error" hidden></div>
+        <div class="actions" style="margin-top:18px">
+          <span class="hint">Recibirá una confirmación en su correo.</span>
+          <button class="btn primary" type="submit" id="submit">Enviar solicitud</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="card success" id="success" hidden>
+      <div class="ok">✓</div>
+      <h2 style="margin:0">Solicitud enviada</h2>
+      <p style="color:var(--muted);margin:6px 0 0">Referencia: BL <b id="success-bl"></b> · <span id="success-tipo"></span><br>Código interno de la solicitud:</p>
+      <div class="code" id="success-code"></div>
+      <p style="color:var(--muted);font-size:14px;margin-top:0">Para consultar el estado use su número de BL y su RUC. Le enviamos la confirmación a <b id="success-mail"></b>.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+        <button class="btn ghost" id="copy-code">Copiar código</button>
+        <button class="btn ghost" onclick="window.print()">Descargar resumen (PDF)</button>
+        <button class="btn primary" id="new-req">Nueva solicitud</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ESTADO ============ -->
+  <section id="tab-estado" hidden>
+    <div class="intro">
+      <h2>Consultar estado</h2>
+      <p>Ingrese el número de BL y el RUC de la empresa que hizo la solicitud.</p>
+    </div>
+    <div class="card">
+      <form id="lookup" class="lookup">
+        <div><label>Número de BL</label><input name="bl" required style="text-transform:uppercase"></div>
+        <div><label>RUC del solicitante</label><input name="ruc" inputmode="numeric" maxlength="11" required></div>
+        <button class="btn primary" type="submit" id="lookup-btn">Consultar</button>
+      </form>
+      <div class="note err" id="lookup-error" hidden></div>
+    </div>
+    <div class="card" id="result" hidden>
+      <div class="status-head">
+        <div><div class="hint">BL</div><b id="r-bl-head" style="font-size:18px"></b></div>
+        <span class="badge" id="r-badge"></span>
+      </div>
+      <div class="steps" id="r-steps"></div>
+      <dl class="kv">
+        <dt>Tipo</dt><dd id="r-tipo"></dd>
+        <dt>Código interno</dt><dd id="r-code"></dd>
+        <dt>Registrada</dt><dd id="r-date"></dd>
+        <dt>Última actualización</dt><dd id="r-upd"></dd>
+        <dt>Datos a rectificar</dt><dd id="r-corr"></dd>
+        <dt>Comentario</dt><dd id="r-comment"></dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============ GUÍA ============ -->
+  <section id="tab-guia" hidden>
+    <div class="intro">
+      <h2>Requisitos y plantillas</h2>
+      <p>Qué se necesita para rectificar el manifiesto de carga de exportación.</p>
+    </div>
+
+    <div class="flow" style="margin-bottom:18px">
+      <div><b>PASO 1</b><h4>Pague el servicio</h4><p id="flow-pay"></p></div>
+      <div><b>PASO 2</b><h4>Prepare los documentos</h4><p>Voucher de pago y sustentos. Si es vía expediente, también la plantilla de la aduana.</p></div>
+      <div><b>PASO 3</b><h4>Envíe la solicitud</h4><p>Un formulario por BL (la referencia siempre es el BL), con todos los datos a rectificar.</p></div>
+      <div><b>PASO 4</b><h4>Seguimiento</h4><p>Le avisamos por correo cada vez que cambie el estado.</p></div>
+    </div>
+
+    <div class="types" style="margin-bottom:18px">
+      <div class="card">
+        <h3>Rectificación automática</h3>
+        <p class="sub" style="margin:0">Aplica cuando el BL <b>no</b> está datado, <b>no</b> está desglosado y fue embarcado hace <b>30 días o menos</b>.</p>
+        <ul><li>No requiere plantilla de expediente.</li><li>Adjunte el voucher de pago y los sustentos.</li></ul>
+      </div>
+      <div class="card">
+        <h3>Rectificación vía expediente</h3>
+        <p class="sub" style="margin:0">Aplica solo si el BL cumple al menos una condición:</p>
+        <ul><li>Está <b>datado</b>.</li><li>Está <b>desglosado</b>.</li><li>Fue <b>embarcado hace más de 30 días</b>.</li></ul>
+        <p class="sub" style="margin:8px 0 0">Requiere además la plantilla del expediente de la aduana correspondiente.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Pago administrativo</h3>
+      <p class="sub" id="guide-pay"></p>
+      <div class="bank" id="bank-guide"></div>
+    </div>
+
+    <div class="card">
+      <h3>Plantillas del expediente de exportación <span class="tag must">VÍA EXPEDIENTE</span></h3>
+      <p class="sub">Si su rectificación es vía expediente, debe incluir la plantilla de la aduana donde se manifestó la carga. En el formulario puede descargarla ya llenada con sus datos.</p>
+      <div class="tpl" id="tpl-list"></div>
+    </div>
+
+    <div class="card">
+      <h3>Documentos sustentatorios por dato a rectificar</h3>
+      <p class="sub">Listado referencial. Si rectifica varios datos del mismo BL, adjunte los sustentos de cada uno.</p>
+      <div style="overflow-x:auto"><table id="docs-table"><thead><tr><th>Dato a rectificar en el manifiesto</th><th>Documentos sustentatorios</th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="card">
+      <h3>Preguntas frecuentes</h3>
+      <details><summary>¿Cómo sé si mi rectificación es automática o vía expediente?</summary><p>El formulario lo determina con tres datos: si el BL está datado, si está desglosado y la fecha de embarque. Si se cumple al menos una condición (o han pasado más de 30 días desde el embarque), es vía expediente.</p></details>
+      <details><summary>¿Puedo rectificar varios datos del mismo BL?</summary><p>Sí. Agréguelos todos en la misma solicitud con “+ Agregar otro dato a rectificar”. El pago es por BL, no por dato.</p></details>
+      <details><summary>Tengo varios BL con errores, ¿qué hago?</summary><p>Envíe una solicitud y un pago por cada BL.</p></details>
+      <details><summary>¿Qué significa el estado “Observada”?</summary><p>Falta información o algún sustento. Revise el comentario en “Consultar estado” o en el correo y responda indicando su código.</p></details>
+      <details><summary>¿Cómo consulto el estado?</summary><p>No lo necesita: el estado se consulta con el número de BL y el RUC de la empresa solicitante.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap" id="footer-text"></div>
+</footer>
+
+<div id="print-area"></div>
+
+<script>
+/* =========================================================
+   CONFIGURACIÓN — edite estos valores
+   ========================================================= */
+const CONFIG = {
+  // URL de la aplicación web de Apps Script (termina en /exec). Vacío = modo demostración.
+  API_URL: 'https://script.google.com/macros/s/AKfycbwl9pnJE76Ku5OpDv1Z__0t1YimZZpDOmrPDK6fcLvMBRFKElxoMI2RikvshxSFpxLdjQ/exec',
+  EMPRESA: 'Ian Taylor Perú S.A.C. — Agente de la línea CMA CGM',
+  CORREO_CONTACTO: 'hector.retuerto@iantaylor.com',
+  TELEFONO: '(01) 000-0000',
+  MAX_ADJUNTOS_MB: 15,
+
+  PAGO: {
+    concepto: 'Pago administrativo por B/L',
+    base: 82.00,
+    total: 96.76,          // incluye IGV
+    moneda: 'US$',
+    titular: 'Ian Taylor Perú S.A.C.',
+    banco: 'Banco de Crédito del Perú (BCP)',
+    tipo: 'Cuenta corriente en dólares',
+    cuenta: '191-1410034-1-77',
+    cci: '002-191-001410034177-56'
+  },
+
+  // Aduanas: datos para llenar la plantilla del expediente
+  ADUANAS: {
+    CALLAO:  { nombre: 'Callao',  dirigido: 'SEÑOR INTENDENTE DE LA ADUANA MARITIMA DEL CALLAO:',
+               domicilio: 'Santa Cruz Nro. 120, Oficina 901, Torre B - San Isidro - Lima', ciudad: 'Callao',
+               archivo: 'plantillas/PLANTILLA_EXPORTACION_CALLAO.doc' },
+    CHANCAY: { nombre: 'Chancay', dirigido: 'SEÑOR INTENDENTE DE LA ADUANA DE CHANCAY:',
+               domicilio: 'Av Oscar R. Benavides N° 3866, Oficinas administrativas del Mall Plaza 3er Piso - EC01-3B, urbanización el Águila, Bellavista', ciudad: 'Chancay',
+               archivo: 'plantillas/PLANTILLA_EXPORTACION_CHANCAY.doc' },
+    PAITA:   { nombre: 'Paita',   dirigido: 'SEÑOR INTENDENTE DE LA ADUANA DE PAITA',
+               domicilio: 'Jr. Jorge Chávez 369, Paita', ciudad: 'Callao',
+               archivo: 'plantillas/PLANTILLA_EXPORTACION_PAITA.doc' },
+    PISCO:   { nombre: 'Pisco',   dirigido: 'SEÑOR INTENDENTE DE LA ADUANA DE PISCO',
+               domicilio: 'Cal. Muelle Nro. B3 Urb. Javier Durand Gómez Ica - Pisco', ciudad: 'Callao',
+               archivo: 'plantillas/PLANTILLA_EXPORTACION_PISCO.doc' }
+  },
+  RAZON_SOCIAL_AGENTE: 'IAN TAYLOR PERU S.A.C.',
+  RUC_AGENTE: '20345286081',
+  CODIGO_TRAMITE: '5074',
+
+  // Datos a rectificar y sus documentos sustentatorios (listado referencial)
+  RUBROS: [
+    { campo: 'Consignatario', docs: [
+      'Si se trata de un cambio total en el nombre del consignatario:',
+      'Factura comercial, contrato o declaración jurada, cuando no corresponda factura.',
+      'Carta del embarcador y/o del proveedor en origen o documento de identidad.' ] },
+    { campo: 'Etiquetas o marcas', docs: [
+      'Factura.', 'Lista de empaque.', 'Carta del embarcador o del proveedor.' ] },
+    { campo: 'Diferencia de peso', docs: [
+      'Volante de despacho, ticket de salida o de movimiento de contenedores del terminal portuario, ticket de balanza del almacén aduanero o certificado de peso, de corresponder.',
+      'Acta de reconocimiento previo.' ] },
+    { campo: 'Descripción de la mercancía', docs: [
+      'Factura comercial o declaración jurada suscrita por el importador o exportador (cuando no cuente con factura) o contrato de compraventa.',
+      'Lista de empaque.', 'Carta del embarcador o proveedor.' ] },
+    { campo: 'Cantidad de bultos', docs: [
+      'Factura comercial o declaración jurada suscrita por el importador o exportador (cuando no cuente con factura).',
+      'Lista de empaque.', 'Carta del embarcador o proveedor.', 'Acta de reconocimiento previo.',
+      'Volante de despacho para el caso de mercancías en contenedor; para mercancía a granel, certificado de peso.',
+      'Guía de remisión para el manifiesto de salida.' ] },
+    { campo: 'Número de contenedor o precinto', docs: [
+      'Documento de transporte.',
+      'Volante de despacho emitido por el almacén aduanero, ticket de balanza, ticket de salida o de movimiento de contenedores.' ] },
+    { campo: 'Puerto', docs: [ 'Carta del embarcador.', 'Documento de transporte.' ] },
+    { campo: 'Número de documento de transporte', docs: [ 'Carta del transportista o agente de carga.', 'Documento de transporte.' ] },
+    { campo: 'Lugar de llegada y RUC del operador del lugar de descarga por congestión portuaria', docs: [
+      'Programación de atraque diario del puerto inicialmente manifestado que acredite la congestión portuaria o cierre de ventana de atraque que impida la descarga.',
+      'Acta de Junta de Puerto inicialmente manifestado que acredite la congestión portuaria.' ] }
+  ],
+
+  ESTADOS: ['Recibida', 'En revisión', 'Presentada a Aduanas', 'Aprobada por Aduanas', 'Completada']
+};
+
+/* ========================================================= */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => CONFIG.PAGO.moneda + ' ' + n.toFixed(2);
+const rubro = name => CONFIG.RUBROS.find(r => r.campo === name);
+
+/* ---------- Textos fijos ---------- */
+$('#contact-mail').textContent = CONFIG.CORREO_CONTACTO;
+$('#contact-mail').href = 'mailto:' + CONFIG.CORREO_CONTACTO;
+$('#contact-phone').textContent = CONFIG.TELEFONO;
+$('#max-mb').textContent = CONFIG.MAX_ADJUNTOS_MB;
+$('#footer-text').innerHTML = `${esc(CONFIG.EMPRESA)} · Contacto: <a href="mailto:${esc(CONFIG.CORREO_CONTACTO)}">${esc(CONFIG.CORREO_CONTACTO)}</a>`;
+if (!CONFIG.API_URL) $('#demo-banner').hidden = false;
+
+const P = CONFIG.PAGO;
+$('#pay-total').textContent = money(P.total);
+$('#pay-detail').textContent = `${money(P.base)} + IGV · incluye IGV`;
+const bankHtml = `
+  <div><span>Titular</span><b>${esc(P.titular)}</b></div>
+  <div><span>Banco</span><b>${esc(P.banco)}</b></div>
+  <div><span>${esc(P.tipo)}</span><span><code>${esc(P.cuenta)}</code><button type="button" class="copy" data-copy="${esc(P.cuenta)}">Copiar</button></span></div>
+  <div><span>CCI</span><span><code>${esc(P.cci)}</code><button type="button" class="copy" data-copy="${esc(P.cci)}">Copiar</button></span></div>`;
+$('#bank').innerHTML = bankHtml;
+$('#bank-guide').innerHTML = bankHtml;
+$('#guide-pay').textContent = `Por este servicio corresponde cancelar un pago administrativo por B/L de ${money(P.base)} + IGV (${money(P.total)} incluido IGV), por depósito o transferencia a nombre de ${P.titular}.`;
+$('#flow-pay').textContent = `${money(P.total)} por BL (incluye IGV), por depósito o transferencia.`;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.copy'); if (!b) return;
+  navigator.clipboard.writeText(b.dataset.copy);
+  const t = b.textContent; b.textContent = '✓'; setTimeout(() => b.textContent = t, 1200);
+});
+
+/* ---------- Aduanas ---------- */
+const selAduana = $('select[name="aduana"]');
+Object.entries(CONFIG.ADUANAS).forEach(([k, a]) => selAduana.insertAdjacentHTML('beforeend', `<option value="${k}">${esc(a.nombre)}</option>`));
+$('#tpl-list').innerHTML = Object.values(CONFIG.ADUANAS).map(a =>
+  `<a href="${esc(a.archivo)}" download><b>Aduana de ${esc(a.nombre)}</b><span>Descargar plantilla (.doc)</span></a>`).join('');
+selAduana.onchange = () => {
+  const a = CONFIG.ADUANAS[selAduana.value];
+  $('#tpl-fill').disabled = !a;
+  $('#tpl-original').hidden = !a;
+  if (a) {
+    $('#tpl-original').href = a.archivo;
+    $('#tpl-text').textContent = `Aduana de ${a.nombre}. Descargue la plantilla prellenada con los datos del formulario, revísela, fírmela y adjúntela aquí.`;
+  }
+};
+
+/* ---------- Tipo de rectificación ---------- */
+const DIAS_LIMITE = 30;
+let tipoActual = null;   // 'AUTOMATICA' | 'EXPEDIENTE' | null
+function diasDesde(iso) {
+  if (!iso) return null;
+  const [y, m, d] = iso.split('-').map(Number);
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  return Math.floor((hoy - new Date(y, m - 1, d)) / 86400000);
+}
+function evaluarTipo() {
+  const f = $('#form');
+  const datado = f.querySelector('input[name=datado]:checked')?.value;
+  const desglosado = f.querySelector('input[name=desglosado]:checked')?.value;
+  const dias = diasDesde(f.etd.value);
+  const mas30 = dias !== null && dias > DIAS_LIMITE;
+  $('#dias-res').textContent = dias === null ? '—' : (mas30 ? 'Sí' : 'No');
+  $('#dias-text').textContent = dias === null ? 'Se calcula con la fecha de embarque / zarpe.'
+    : (dias < 0 ? `El zarpe es en ${-dias} día(s).` : `Embarcado hace ${dias} día(s).`);
+  const motivos = [];
+  if (datado === 'si') motivos.push('datado');
+  if (desglosado === 'si') motivos.push('desglosado');
+  if (mas30) motivos.push(`embarcado hace más de ${DIAS_LIMITE} días`);
+  const box = $('#tipo-box');
+  if (motivos.length) {
+    tipoActual = 'EXPEDIENTE';
+    box.className = 'tipo exp'; $('.ico', box).textContent = '📄';
+    $('#tipo-title').textContent = 'Rectificación vía expediente';
+    $('#tipo-desc').textContent = 'Motivo: BL ' + motivos.join(', ') + '. Debe adjuntar la plantilla del expediente de la aduana.';
+  } else if (datado && desglosado && dias !== null) {
+    tipoActual = 'AUTOMATICA';
+    box.className = 'tipo auto'; $('.ico', box).textContent = '⚡';
+    $('#tipo-title').textContent = 'Rectificación automática';
+    $('#tipo-desc').textContent = 'No está datado, no está desglosado y tiene 30 días o menos de embarcado. No requiere plantilla de expediente.';
+  } else {
+    tipoActual = null;
+    box.className = 'tipo pend'; $('.ico', box).textContent = '?';
+    $('#tipo-title').textContent = 'Responda las preguntas';
+    $('#tipo-desc').textContent = 'Con sus respuestas sabremos si la rectificación es automática o vía expediente.';
+  }
+  $('#slot-plantilla').hidden = tipoActual !== 'EXPEDIENTE';
+  return motivos;
+}
+$$('#form input[name=datado], #form input[name=desglosado]').forEach(r => r.addEventListener('change', evaluarTipo));
+$('#form [name=etd]').addEventListener('change', evaluarTipo);
+$('#form [name=etd]').addEventListener('input', evaluarTipo);
+
+/* ---------- Pestañas ---------- */
+function showTab(name) {
+  $$('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+  $$('main > section').forEach(s => s.hidden = s.id !== 'tab-' + name);
+  history.replaceState(null, '', '#' + name);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$$('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+const initial = location.hash.slice(1);
+if (['solicitar', 'estado', 'guia'].includes(initial)) showTab(initial);
+
+/* ---------- Tabla de sustentos (guía) ---------- */
+$('#docs-table tbody').innerHTML = CONFIG.RUBROS.map(r =>
+  `<tr><td>${esc(r.campo)}</td><td><ul>${r.docs.map(d => `<li>${esc(d)}</li>`).join('')}</ul></td></tr>`).join('');
+
+/* ---------- Facturación ---------- */
+$('#same-billing').onchange = e => {
+  const f = $('#form');
+  if (e.target.checked) {
+    f.fact_ruc.value = f.ruc.value; f.fact_razon.value = f.empresa.value;
+  }
+  f.fact_ruc.readOnly = f.fact_razon.readOnly = e.target.checked;
+};
+['ruc', 'empresa'].forEach(n => $(`#form [name="${n}"]`).addEventListener('input', () => {
+  if ($('#same-billing').checked) { $('#form').fact_ruc.value = $('#form').ruc.value; $('#form').fact_razon.value = $('#form').empresa.value; }
+}));
+
+/* ---------- Datos a rectificar ---------- */
+function addCorr() {
+  const div = document.createElement('div');
+  div.className = 'corr';
+  div.innerHTML = `
+    <div class="corr-row">
+      <div><label>Dato a rectificar <span class="req">*</span></label>
+        <select class="c-campo"><option value="">Seleccione…</option>${CONFIG.RUBROS.map(r => `<option>${esc(r.campo)}</option>`).join('')}<option value="Otro">Otro (especificar)</option></select></div>
+      <div><label>Dice <span class="req">*</span></label><input class="c-actual" placeholder="Como figura en el manifiesto"></div>
+      <div><label>Debe decir <span class="req">*</span></label><input class="c-correcto" placeholder="Valor correcto"></div>
+      <button type="button" class="del" title="Quitar">×</button>
+    </div>
+    <div class="otro" hidden><input class="c-otro" placeholder="Especifique el dato a rectificar"></div>
+    <div class="docs"></div>`;
+  const sel = $('.c-campo', div);
+  sel.onchange = () => {
+    $('.otro', div).hidden = sel.value !== 'Otro';
+    const r = rubro(sel.value);
+    $('.docs', div).innerHTML = r ? `<b>Sustento requerido</b><ul>${r.docs.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : '';
+    updateChecklist();
+  };
+  $('.del', div).onclick = () => { if ($$('.corr').length > 1) { div.remove(); updateChecklist(); } };
+  $('#corr-list').appendChild(div);
+}
+$('#add-corr').onclick = addCorr;
+addCorr();
+
+function getCorrecciones() {
+  return $$('.corr').map(d => {
+    const sel = $('.c-campo', d).value;
+    return { campo: sel === 'Otro' ? ($('.c-otro', d).value.trim() || 'Otro') : sel, actual: $('.c-actual', d).value.trim(), correcto: $('.c-correcto', d).value.trim(), _sel: sel };
+  });
+}
+
+function updateChecklist() {
+  const sel = [...new Set(getCorrecciones().map(c => c._sel).filter(Boolean))];
+  const items = [];
+  sel.forEach(s => {
+    const r = rubro(s);
+    if (r) items.push(`<li class="head">${esc(r.campo)}</li>`, ...r.docs.map(d => `<li>${esc(d)}</li>`));
+    else items.push(`<li class="head">Otro</li><li>Documento que sustente la rectificación.</li>`);
+  });
+  $('#doc-checklist').innerHTML = items.length ? items.join('') : '<li class="head" style="font-weight:400">Seleccione los datos a rectificar en el paso 3.</li>';
+}
+
+/* ---------- Adjuntos ---------- */
+const files = { plantilla: [], pago: [], sustento: [] };
+$$('.upload').forEach(box => {
+  const slot = box.dataset.slot;
+  const input = $('input[type=file]', box);
+  const list = box.querySelector(':scope > ul:last-child');
+  input.onchange = () => {
+    files[slot] = [...input.files];
+    list.innerHTML = files[slot].map(f => `<li><span>${esc(f.name)}</span><span>${(f.size / 1048576).toFixed(2)} MB</span></li>`).join('');
+    checkSize();
+  };
+});
+const totalSize = () => Object.values(files).flat().reduce((s, f) => s + f.size, 0);
+function checkSize() {
+  const t = totalSize();
+  if (t > CONFIG.MAX_ADJUNTOS_MB * 1048576) showError(`Los archivos suman ${(t / 1048576).toFixed(1)} MB. El máximo es ${CONFIG.MAX_ADJUNTOS_MB} MB.`);
+  else hideError();
+}
+const toBase64 = f => new Promise((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(r.result.split(',')[1]);
+  r.onerror = rej;
+  r.readAsDataURL(f);
+});
+
+/* ---------- Plantilla prellenada (Word) ---------- */
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const fechaLarga = d => `${d.getDate()} de ${MESES[d.getMonth()]} del ${d.getFullYear()}`;
+const fechaCorta = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; };
+
+$('#tpl-fill').onclick = () => {
+  const f = $('#form');
+  const a = CONFIG.ADUANAS[f.aduana.value];
+  if (!a) return;
+  const corr = getCorrecciones().filter(c => c._sel);
+  const up = s => esc(String(s || '').toUpperCase());
+  const rubros = corr.map(c => up(c.campo)).join(' / ');
+  const dice = corr.map(c => `<p style="margin:0 0 0 36pt">${up(c.campo)}: ${up(c.actual)}</p>`).join('') || '<p>&nbsp;</p>';
+  const debe = corr.map(c => `<p style="margin:0 0 0 36pt">${up(c.campo)}: ${up(c.correcto)}</p>`).join('') || '<p>&nbsp;</p>';
+  const fila = (k, v, bold) => `<tr><td style="width:120pt;padding:0">${k}</td><td style="padding:0">: ${bold ? '<b>' + v + '</b>' : v}</td></tr>`;
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>Expediente de exportación</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
+<style>@page{size:21cm 29.7cm;margin:2.5cm 2.5cm 2.5cm 2.5cm}body{font-family:Calibri,Arial,sans-serif;font-size:11pt}p{margin:0 0 10pt;text-align:justify}table{border-collapse:collapse;font-size:11pt}</style></head>
+<body>
+<p style="margin:0"><b>EXPORTACION</b></p>
+<table>
+${fila('CODIGO', esc(CONFIG.CODIGO_TRAMITE), true)}
+${fila('NAVE / VIAJE', up(f.nave.value))}
+${fila('FECHA DE ZARPE', esc(fechaCorta(f.etd.value)))}
+${fila('MANIFIESTO', up(f.manifiesto.value))}
+${fila('BL', up(f.bl.value))}
+${fila('DETALLE', up(f.detalle.value))}
+${fila('MOTIVO', 'RECTIFICACIÓN EN EL MANIFIESTO')}
+${fila('RUBRO', rubros)}
+</table>
+<p>&nbsp;</p>
+<p><b>${esc(a.dirigido)}</b></p>
+<p style="text-indent:36pt"><b>${esc(CONFIG.RAZON_SOCIAL_AGENTE)}</b> con domicilio legal en ${esc(a.domicilio)}, con RUC ${esc(CONFIG.RUC_AGENTE)}, a Ud. respetuosamente decimos:</p>
+<p style="text-indent:36pt">Que, en la nave de la referencia se manifestó la información de manera errada y solicitamos se corrija como se detalla a continuación:</p>
+<p style="margin:0">DICE:</p>${dice}<p>&nbsp;</p>
+<p style="margin:0">DEBE DECIR:</p>${debe}<p>&nbsp;</p>
+<p style="text-indent:36pt">Los demás datos consignados en el manifiesto se mantienen inalterables.</p>
+<p style="text-indent:36pt;margin:0">Por lo tanto:</p>
+<p style="text-indent:36pt">Solicitamos a Ud. S.I. sirva ordenar a quien corresponda autorice la rectificación del rubro señalado permitiendo con esto al embarcador tramite la regularización de su carga.</p>
+<p>&nbsp;</p>
+<p style="text-align:right">${esc(a.ciudad)}, ${fechaLarga(new Date())}</p>
+<p>Atentamente.</p>
+<p>&nbsp;</p><p>&nbsp;</p>
+<p>(FIRMA Y SELLO)</p>
+</body></html>`;
+  const blob = new Blob(['﻿', html], { type: 'application/msword' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `EXPEDIENTE_EXPORTACION_${a.nombre.toUpperCase()}_${(f.bl.value || 'BL').toUpperCase().replace(/\W+/g, '')}.doc`;
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+/* ---------- Errores ---------- */
+function showError(msg) { const e = $('#form-error'); e.textContent = msg; e.hidden = false; e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+function hideError() { $('#form-error').hidden = true; }
+
+/* ---------- Envío ---------- */
+$('#form').onsubmit = async e => {
+  e.preventDefault();
+  hideError();
+  const f = e.target;
+  const data = Object.fromEntries(new FormData(f).entries());
+  ['bl', 'nave'].forEach(k => data[k] = (data[k] || '').toUpperCase().trim());
+  const motivosExp = evaluarTipo();
+  data.tipo = tipoActual === 'EXPEDIENTE' ? 'Vía expediente' : 'Automática';
+  data.motivo_expediente = motivosExp.join(', ');
+  data.aduanaNombre = CONFIG.ADUANAS[data.aduana]?.nombre || '';
+  const corr = getCorrecciones();
+  data.correcciones = corr.filter(c => c._sel || c.correcto).map(({ _sel, ...c }) => c);
+
+  const faltan = [];
+  [['empresa', 'Empresa'], ['ruc', 'RUC'], ['contacto', 'Contacto'], ['correo', 'Correo'],
+   ['fact_ruc', 'RUC a facturar'], ['fact_razon', 'Razón social a facturar'],
+   ['aduana', 'Aduana'], ['bl', 'Número de BL'], ['nave', 'Nave / Viaje'], ['etd', 'Fecha de embarque / zarpe'],
+   ['pago_operacion', 'N° de operación'], ['pago_fecha', 'Fecha de pago']]
+    .forEach(([k, n]) => { if (!String(data[k] || '').trim()) faltan.push(n); });
+  if (faltan.length) return showError('Complete: ' + faltan.join(', ') + '.');
+  if (!/^\d{11}$/.test(data.ruc.trim())) return showError('El RUC del solicitante debe tener 11 dígitos.');
+  if (!/^\d{11}$/.test(data.fact_ruc.trim())) return showError('El RUC a facturar debe tener 11 dígitos.');
+  if (!/^\S+@\S+\.\S+$/.test(data.correo)) return showError('Revise el correo electrónico.');
+  if (!data.correcciones.length || corr.some(c => (c._sel || c.correcto) && (!c._sel || !c.actual || !c.correcto)))
+    return showError('Cada dato a rectificar debe tener el campo, lo que dice y lo que debe decir.');
+  if (!tipoActual) return showError('Indique si el BL está datado y si está desglosado para determinar el tipo de rectificación.');
+  if (tipoActual === 'EXPEDIENTE' && !files.plantilla.length) return showError('Su rectificación es vía expediente: adjunte la plantilla del expediente de exportación.');
+  if (!files.pago.length) return showError('Adjunte la constancia de pago (obligatoria).');
+  if (!files.sustento.length) return showError('Adjunte los documentos sustentatorios.');
+  if (totalSize() > CONFIG.MAX_ADJUNTOS_MB * 1048576) return showError(`Los adjuntos superan ${CONFIG.MAX_ADJUNTOS_MB} MB.`);
+  if (!$('#acepto').checked) return showError('Debe aceptar la declaración para enviar.');
+
+  const btn = $('#submit');
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  try {
+    const pack = async (slot, cat) => Promise.all(files[slot].map(async x => ({ categoria: cat, nombre: x.name, tipo: x.type, base64: await toBase64(x) })));
+    data.adjuntos = [
+      ...(tipoActual === 'EXPEDIENTE' ? await pack('plantilla', 'PLANTILLA') : []),
+      ...(await pack('pago', 'PAGO')),
+      ...(await pack('sustento', 'SUSTENTO'))
+    ];
+    data.pago_monto = P.total;
+    let res;
+    if (CONFIG.API_URL) {
+      const r = await fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) });
+      res = await r.json();
+    } else {
+      await new Promise(r => setTimeout(r, 700));
+      res = { ok: true, codigo: 'RX-DEMO-0001' };
+    }
+    if (!res.ok) throw new Error(res.error || 'No se pudo registrar la solicitud.');
+    buildPrint(data, res.codigo);
+    $('#success-code').textContent = res.codigo;
+    $('#success-mail').textContent = data.correo;
+    $('#success-bl').textContent = data.bl;
+    $('#success-tipo').textContent = 'Rectificación ' + data.tipo.toLowerCase();
+    f.hidden = true; $('#success').hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) {
+    showError(err.message === 'Failed to fetch' ? 'No hay conexión con el servidor. Intente nuevamente.' : err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Enviar solicitud';
+  }
+};
+
+$('#copy-code').onclick = () => {
+  navigator.clipboard.writeText($('#success-code').textContent);
+  $('#copy-code').textContent = 'Copiado ✓';
+  setTimeout(() => $('#copy-code').textContent = 'Copiar código', 1500);
+};
+$('#new-req').onclick = () => {
+  const f = $('#form');
+  f.reset();
+  Object.keys(files).forEach(k => files[k] = []);
+  $$('.upload > ul:last-child').forEach(u => u.innerHTML = '');
+  f.fact_ruc.readOnly = f.fact_razon.readOnly = false;
+  $('#corr-list').innerHTML = ''; addCorr(); updateChecklist(); selAduana.onchange(); evaluarTipo();
+  $('#success').hidden = true; f.hidden = false;
+};
+
+/* ---------- Resumen imprimible ---------- */
+function buildPrint(d, codigo) {
+  const fila = (k, v) => `<tr><th style="width:30%;text-align:left">${k}</th><td>${esc(v) || '—'}</td></tr>`;
+  $('#print-area').innerHTML = `
+    <h1>Solicitud de rectificación — BL ${esc(d.bl)}</h1>
+    <p style="margin:2px 0">Código interno: ${esc(codigo)} · Tipo: <b>${esc(d.tipo)}</b>${d.motivo_expediente ? ' (' + esc(d.motivo_expediente) + ')' : ''}</p>
+    <p style="color:#555">${esc(CONFIG.EMPRESA)} · ${new Date().toLocaleString('es-PE')}</p>
+    <table>
+      ${fila('Empresa / Exportador', d.empresa)}${fila('RUC', d.ruc)}
+      ${fila('Contacto', d.contacto + ' · ' + d.correo + (d.telefono ? ' · ' + d.telefono : ''))}
+      ${fila('Facturar a', d.fact_razon + ' · RUC ' + d.fact_ruc)}
+      ${fila('Aduana', d.aduanaNombre)}${fila('BL', d.bl)}${fila('Nave / Viaje', d.nave)}
+      ${fila('Fecha de embarque / zarpe', fechaCorta(d.etd))}${fila('Manifiesto', d.manifiesto)}${fila('Detalle', d.detalle)}
+      ${fila('Pago', money(P.total) + ' · Op. ' + d.pago_operacion + ' · ' + fechaCorta(d.pago_fecha))}
+    </table>
+    <h3>Datos a rectificar</h3>
+    <table><tr><th>#</th><th>Dato</th><th>Dice</th><th>Debe decir</th></tr>
+      ${d.correcciones.map((c, i) => `<tr><td>${i + 1}</td><td>${esc(c.campo)}</td><td>${esc(c.actual)}</td><td>${esc(c.correcto)}</td></tr>`).join('')}
+    </table>
+    <p><b>Motivo:</b> ${esc(d.motivo) || '—'}</p>
+    <p><b>Adjuntos:</b> ${d.adjuntos.map(a => esc(a.categoria + ': ' + a.nombre)).join(' · ')}</p>`;
+}
+
+/* ---------- Consulta de estado ---------- */
+$('#lookup').onsubmit = async e => {
+  e.preventDefault();
+  const err = $('#lookup-error'); err.hidden = true; $('#result').hidden = true;
+  const bl = e.target.bl.value.trim().toUpperCase();
+  const ruc = e.target.ruc.value.trim();
+  if (!bl || !/^\d{11}$/.test(ruc)) { err.textContent = 'Ingrese el número de BL y un RUC de 11 dígitos.'; err.hidden = false; return; }
+  const btn = $('#lookup-btn'); btn.disabled = true; btn.textContent = 'Buscando…';
+  try {
+    let r;
+    if (CONFIG.API_URL) {
+      const url = `${CONFIG.API_URL}?action=estado&bl=${encodeURIComponent(bl)}&ruc=${encodeURIComponent(ruc)}`;
+      r = await (await fetch(url)).json();
+    } else {
+      await new Promise(x => setTimeout(x, 500));
+      r = { ok: true, codigo: 'RX-DEMO-0001', bl, tipo: 'Vía expediente', estado: 'Presentada a Aduanas', fechaRegistro: '04/12/2026 09:15', ultimaActualizacion: '04/12/2026 11:40',
+            correcciones: '1. Consignatario: "ABC LTDA" → "ABC TRADING LTDA"\n2. Diferencia de peso: "18 500 KG" → "18 750 KG"', comentario: 'Ejemplo en modo demostración.' };
+    }
+    if (!r.ok) throw new Error(r.error);
+    renderResult(r);
+  } catch (ex) {
+    err.textContent = ex.message === 'Failed to fetch' ? 'No hay conexión con el servidor.' : ex.message;
+    err.hidden = false;
+  } finally { btn.disabled = false; btn.textContent = 'Consultar'; }
+};
+
+function renderResult(r) {
+  $('#r-code').textContent = r.codigo;
+  $('#r-bl-head').textContent = r.bl;
+  $('#r-tipo').textContent = r.tipo || '—';
+  const b = $('#r-badge'); b.textContent = r.estado; b.className = 'badge ' + String(r.estado).replace(/\s/g, '');
+  $('#r-date').textContent = r.fechaRegistro || '—';
+  $('#r-upd').textContent = r.ultimaActualizacion || '—';
+  $('#r-corr').textContent = r.correcciones || '—';
+  $('#r-comment').textContent = r.comentario || '—';
+  const idx = CONFIG.ESTADOS.indexOf(r.estado);
+  $('#r-steps').innerHTML = (r.estado === 'Observada' || r.estado === 'Rechazada') ? '' :
+    CONFIG.ESTADOS.map((s, i) => `<div class="${i <= idx ? 'done' : ''}">${esc(s)}</div>`).join('');
+  $('#result').hidden = false;
+}
+</script>
+</body>
+</html>
