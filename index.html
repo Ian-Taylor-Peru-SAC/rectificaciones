@@ -131,6 +131,12 @@
   .badge{display:inline-block;padding:5px 12px;border-radius:99px;font-size:13px;font-weight:600;background:#eef1f6;color:var(--navy)}
   .badge.Completada,.badge.AprobadaporAduanas{background:var(--teal-soft);color:var(--teal)}
   .badge.Observada{background:var(--amber-soft);color:var(--amber)}
+  .badge.Subsanada{background:#e8eefb;color:var(--navy-2)}
+  .fix{margin-top:20px;border:1px solid #f3d9a8;background:#fffaf0;border-radius:10px;padding:18px}
+  .fix h4{margin:0 0 4px;font-size:15px}
+  .fix .obs{background:#fff;border-left:3px solid var(--amber);padding:10px 12px;border-radius:0 8px 8px 0;font-size:14px;margin:10px 0 14px;white-space:pre-line}
+  .fix ul{list-style:none;padding:0;margin:8px 0 0;font-size:13px}
+  .fix li{display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line)}
   .badge.Rechazada{background:var(--accent-soft);color:var(--accent)}
   .steps{display:flex;margin:22px 0 6px}
   .steps div{flex:1;text-align:center;font-size:12px;color:var(--muted);position:relative;padding-top:22px}
@@ -251,7 +257,7 @@
           <div><label>Aduana <span class="req">*</span></label><select name="aduana" required><option value="">Seleccione…</option></select></div>
           <div><label>Número de BL <span class="req">*</span></label><input name="bl" required style="text-transform:uppercase"></div>
           <div><label>Nave / Viaje <span class="req">*</span></label><input name="nave" required style="text-transform:uppercase"></div>
-          <div><label>Fecha de embarque / zarpe <span class="req">*</span></label><input name="etd" type="date" required></div>
+          <div><label>Fecha de término de embarque (SUNAT) <span class="req">*</span></label><input name="fecha_termino" type="date" required><div class="hint">Según lo registrado en SUNAT. Con esta fecha se calculan los 30 días.</div></div>
           <div><label>N° de manifiesto <span class="opt">(opcional)</span></label><input name="manifiesto" placeholder="Ej. 2026-01234"></div>
           <div><label>Detalle <span class="opt">(opcional)</span></label><input name="detalle"></div>
         </div>
@@ -266,7 +272,7 @@
           <div class="opts"><label><input type="radio" name="desglosado" value="si"> Sí</label><label><input type="radio" name="desglosado" value="no"> No</label></div>
         </div>
         <div class="yn">
-          <div><b>¿Fue embarcado hace más de 30 días?</b><p id="dias-text">Se calcula con la fecha de embarque / zarpe.</p></div>
+          <div><b>¿Han pasado más de 30 días desde el término de embarque?</b><p id="dias-text">Se calcula con la fecha de término de embarque registrada en SUNAT.</p></div>
           <div class="opts"><b id="dias-res" style="font-size:14px">—</b></div>
         </div>
         <div class="tipo pend" id="tipo-box"><div class="ico">?</div><div><b id="tipo-title">Responda las preguntas</b><span id="tipo-desc">Con sus respuestas sabremos si la rectificación es automática o vía expediente.</span></div></div>
@@ -388,6 +394,31 @@
         <dt>Datos a rectificar</dt><dd id="r-corr"></dd>
         <dt>Comentario</dt><dd id="r-comment"></dd>
       </dl>
+      <div class="note info" id="r-subsanada" hidden>Recibimos sus documentos para subsanar la observación. Nuestro equipo los está revisando y le avisaremos por correo cuando cambie el estado.</div>
+
+      <div class="fix" id="fix" hidden>
+        <h4>Subsanar observación</h4>
+        <p class="hint" style="margin:0">Su solicitud fue observada. Suba aquí los documentos o la información que se le pidió. No necesita enviar una nueva solicitud ni mandar nada por correo.</p>
+        <div class="obs" id="fix-obs"></div>
+        <form id="fix-form" novalidate>
+          <label>Documentos para subsanar <span class="req">*</span></label>
+          <input type="file" id="fix-files" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx">
+          <div class="hint">PDF, imagen, Word o Excel · máximo <span class="fix-max"></span> MB en total</div>
+          <ul id="fix-list"></ul>
+          <label style="margin-top:14px">Comentario <span class="opt">(opcional)</span></label>
+          <textarea id="fix-comment" placeholder="Ej. Adjunto el acta de reconocimiento previo solicitada."></textarea>
+          <div class="note err" id="fix-error" hidden></div>
+          <div class="actions" style="margin-top:14px">
+            <span class="hint">Al enviar, su solicitud pasa a estado “Subsanada”.</span>
+            <button class="btn primary" type="submit" id="fix-btn">Enviar subsanación</button>
+          </div>
+        </form>
+      </div>
+      <div class="card success" id="fix-ok" hidden style="margin:20px 0 0;border-color:#bfe3dd">
+        <div class="ok">✓</div>
+        <h3 style="justify-content:center;margin:0">Subsanación enviada</h3>
+        <p class="hint" style="font-size:14px">Recibimos sus documentos. Le avisaremos por correo cuando revisemos la información.</p>
+      </div>
     </div>
   </section>
 
@@ -408,13 +439,13 @@
     <div class="types" style="margin-bottom:18px">
       <div class="card">
         <h3>Rectificación automática</h3>
-        <p class="sub" style="margin:0">Aplica cuando el BL <b>no</b> está datado, <b>no</b> está desglosado y fue embarcado hace <b>30 días o menos</b>.</p>
+        <p class="sub" style="margin:0">Aplica cuando el BL <b>no</b> está datado, <b>no</b> está desglosado y han pasado <b>30 días o menos</b> desde el término de embarque (SUNAT).</p>
         <ul><li>No requiere plantilla de expediente.</li><li>Adjunte el voucher de pago y los sustentos.</li></ul>
       </div>
       <div class="card">
         <h3>Rectificación vía expediente</h3>
         <p class="sub" style="margin:0">Aplica solo si el BL cumple al menos una condición:</p>
-        <ul><li>Está <b>datado</b>.</li><li>Está <b>desglosado</b>.</li><li>Fue <b>embarcado hace más de 30 días</b>.</li></ul>
+        <ul><li>Está <b>datado</b>.</li><li>Está <b>desglosado</b>.</li><li>Han pasado <b>más de 30 días desde el término de embarque</b> registrado en SUNAT.</li></ul>
         <p class="sub" style="margin:8px 0 0">Requiere además la plantilla del expediente de la aduana correspondiente.</p>
       </div>
     </div>
@@ -439,10 +470,10 @@
 
     <div class="card">
       <h3>Preguntas frecuentes</h3>
-      <details><summary>¿Cómo sé si mi rectificación es automática o vía expediente?</summary><p>El formulario lo determina con tres datos: si el BL está datado, si está desglosado y la fecha de embarque. Si se cumple al menos una condición (o han pasado más de 30 días desde el embarque), es vía expediente.</p></details>
+      <details><summary>¿Cómo sé si mi rectificación es automática o vía expediente?</summary><p>El formulario lo determina con tres datos: si el BL está datado, si está desglosado y la fecha de término de embarque según SUNAT. Si se cumple al menos una condición (o han pasado más de 30 días desde el término de embarque), es vía expediente.</p></details>
       <details><summary>¿Puedo rectificar varios datos del mismo BL?</summary><p>Sí. Agréguelos todos en la misma solicitud con “+ Agregar otro dato a rectificar”. El pago es por BL, no por dato.</p></details>
       <details><summary>Tengo varios BL con errores, ¿qué hago?</summary><p>Envíe una solicitud y un pago por cada BL.</p></details>
-      <details><summary>¿Qué significa el estado “Observada”?</summary><p>Falta información o algún sustento. Revise el comentario en “Consultar estado” o en el correo y responda indicando su código.</p></details>
+      <details><summary>¿Qué significa el estado “Observada”?</summary><p>Falta información o algún sustento. Entre a “Consultar estado” con su BL y RUC: verá qué falta y podrá subir ahí mismo los documentos con la opción “Subsanar observación”. No necesita crear una nueva solicitud ni enviar nada por correo.</p></details>
       <details><summary>¿Cómo consulto el estado?</summary><p>No lo necesita: el estado se consulta con el número de BL y el RUC de la empresa solicitante.</p></details>
     </div>
   </section>
@@ -501,6 +532,10 @@ const CONFIG = {
   RUBROS: [
     { campo: 'Consignatario', docs: [
       'Si se trata de un cambio total en el nombre del consignatario:',
+      'Factura comercial, contrato o declaración jurada, cuando no corresponda factura.',
+      'Carta del embarcador y/o del proveedor en origen o documento de identidad.' ] },
+    { campo: 'Notificante', docs: [
+      'Si se trata de un cambio total en el nombre del notificante:',
       'Factura comercial, contrato o declaración jurada, cuando no corresponda factura.',
       'Carta del embarcador y/o del proveedor en origen o documento de identidad.' ] },
     { campo: 'Etiquetas o marcas', docs: [
@@ -590,15 +625,15 @@ function evaluarTipo() {
   const f = $('#form');
   const datado = f.querySelector('input[name=datado]:checked')?.value;
   const desglosado = f.querySelector('input[name=desglosado]:checked')?.value;
-  const dias = diasDesde(f.etd.value);
+  const dias = diasDesde(f.fecha_termino.value);
   const mas30 = dias !== null && dias > DIAS_LIMITE;
   $('#dias-res').textContent = dias === null ? '—' : (mas30 ? 'Sí' : 'No');
-  $('#dias-text').textContent = dias === null ? 'Se calcula con la fecha de embarque / zarpe.'
-    : (dias < 0 ? `El zarpe es en ${-dias} día(s).` : `Embarcado hace ${dias} día(s).`);
+  $('#dias-text').textContent = dias === null ? 'Se calcula con la fecha de término de embarque registrada en SUNAT.'
+    : (dias < 0 ? `La fecha de término de embarque es futura (en ${-dias} día(s)).` : `Han pasado ${dias} día(s) desde el término de embarque.`);
   const motivos = [];
   if (datado === 'si') motivos.push('datado');
   if (desglosado === 'si') motivos.push('desglosado');
-  if (mas30) motivos.push(`embarcado hace más de ${DIAS_LIMITE} días`);
+  if (mas30) motivos.push(`con más de ${DIAS_LIMITE} días desde el término de embarque`);
   const box = $('#tipo-box');
   if (motivos.length) {
     tipoActual = 'EXPEDIENTE';
@@ -609,7 +644,7 @@ function evaluarTipo() {
     tipoActual = 'AUTOMATICA';
     box.className = 'tipo auto'; $('.ico', box).textContent = '⚡';
     $('#tipo-title').textContent = 'Rectificación automática';
-    $('#tipo-desc').textContent = 'No está datado, no está desglosado y tiene 30 días o menos de embarcado. No requiere plantilla de expediente.';
+    $('#tipo-desc').textContent = 'No está datado, no está desglosado y tiene 30 días o menos desde el término de embarque. No requiere plantilla de expediente.';
   } else {
     tipoActual = null;
     box.className = 'tipo pend'; $('.ico', box).textContent = '?';
@@ -620,8 +655,8 @@ function evaluarTipo() {
   return motivos;
 }
 $$('#form input[name=datado], #form input[name=desglosado]').forEach(r => r.addEventListener('change', evaluarTipo));
-$('#form [name=etd]').addEventListener('change', evaluarTipo);
-$('#form [name=etd]').addEventListener('input', evaluarTipo);
+$('#form [name=fecha_termino]').addEventListener('change', evaluarTipo);
+$('#form [name=fecha_termino]').addEventListener('input', evaluarTipo);
 
 /* ---------- Pestañas ---------- */
 function showTab(name) {
@@ -744,7 +779,7 @@ $('#tpl-fill').onclick = () => {
 <table>
 ${fila('CODIGO', esc(CONFIG.CODIGO_TRAMITE), true)}
 ${fila('NAVE / VIAJE', up(f.nave.value))}
-${fila('FECHA DE ZARPE', esc(fechaCorta(f.etd.value)))}
+${fila('FECHA DE ZARPE', '')}
 ${fila('MANIFIESTO', up(f.manifiesto.value))}
 ${fila('BL', up(f.bl.value))}
 ${fila('DETALLE', up(f.detalle.value))}
@@ -796,7 +831,7 @@ $('#form').onsubmit = async e => {
   const faltan = [];
   [['empresa', 'Empresa'], ['ruc', 'RUC'], ['contacto', 'Contacto'], ['correo', 'Correo'],
    ['fact_ruc', 'RUC a facturar'], ['fact_razon', 'Razón social a facturar'],
-   ['aduana', 'Aduana'], ['bl', 'Número de BL'], ['nave', 'Nave / Viaje'], ['etd', 'Fecha de embarque / zarpe'],
+   ['aduana', 'Aduana'], ['bl', 'Número de BL'], ['nave', 'Nave / Viaje'], ['fecha_termino', 'Fecha de término de embarque (SUNAT)'],
    ['pago_operacion', 'N° de operación'], ['pago_fecha', 'Fecha de pago']]
     .forEach(([k, n]) => { if (!String(data[k] || '').trim()) faltan.push(n); });
   if (faltan.length) return showError('Complete: ' + faltan.join(', ') + '.');
@@ -872,7 +907,7 @@ function buildPrint(d, codigo) {
       ${fila('Contacto', d.contacto + ' · ' + d.correo + (d.telefono ? ' · ' + d.telefono : ''))}
       ${fila('Facturar a', d.fact_razon + ' · RUC ' + d.fact_ruc)}
       ${fila('Aduana', d.aduanaNombre)}${fila('BL', d.bl)}${fila('Nave / Viaje', d.nave)}
-      ${fila('Fecha de embarque / zarpe', fechaCorta(d.etd))}${fila('Manifiesto', d.manifiesto)}${fila('Detalle', d.detalle)}
+      ${fila('Término de embarque (SUNAT)', fechaCorta(d.fecha_termino))}${fila('Manifiesto', d.manifiesto)}${fila('Detalle', d.detalle)}
       ${fila('Pago', money(P.total) + ' · Op. ' + d.pago_operacion + ' · ' + fechaCorta(d.pago_fecha))}
     </table>
     <h3>Datos a rectificar</h3>
@@ -890,6 +925,7 @@ $('#lookup').onsubmit = async e => {
   const bl = e.target.bl.value.trim().toUpperCase();
   const ruc = e.target.ruc.value.trim();
   if (!bl || !/^\d{11}$/.test(ruc)) { err.textContent = 'Ingrese el número de BL y un RUC de 11 dígitos.'; err.hidden = false; return; }
+  lastLookup = { bl, ruc };
   const btn = $('#lookup-btn'); btn.disabled = true; btn.textContent = 'Buscando…';
   try {
     let r;
@@ -898,8 +934,8 @@ $('#lookup').onsubmit = async e => {
       r = await (await fetch(url)).json();
     } else {
       await new Promise(x => setTimeout(x, 500));
-      r = { ok: true, codigo: 'RX-DEMO-0001', bl, tipo: 'Vía expediente', estado: 'Presentada a Aduanas', fechaRegistro: '04/12/2026 09:15', ultimaActualizacion: '04/12/2026 11:40',
-            correcciones: '1. Consignatario: "ABC LTDA" → "ABC TRADING LTDA"\n2. Diferencia de peso: "18 500 KG" → "18 750 KG"', comentario: 'Ejemplo en modo demostración.' };
+      r = { ok: true, codigo: 'RX-DEMO-0001', bl, tipo: 'Vía expediente', estado: 'Observada', fechaRegistro: '04/12/2026 09:15', ultimaActualizacion: '04/12/2026 11:40',
+            correcciones: '1. Consignatario: "ABC LTDA" → "ABC TRADING LTDA"\n2. Diferencia de peso: "18 500 KG" → "18 750 KG"', comentario: 'Falta el acta de reconocimiento previo (ejemplo en modo demostración).' };
     }
     if (!r.ok) throw new Error(r.error);
     renderResult(r);
@@ -919,10 +955,55 @@ function renderResult(r) {
   $('#r-corr').textContent = r.correcciones || '—';
   $('#r-comment').textContent = r.comentario || '—';
   const idx = CONFIG.ESTADOS.indexOf(r.estado);
-  $('#r-steps').innerHTML = (r.estado === 'Observada' || r.estado === 'Rechazada') ? '' :
+  const especial = ['Observada', 'Rechazada', 'Subsanada'].includes(r.estado);
+  $('#r-steps').innerHTML = especial ? '' :
     CONFIG.ESTADOS.map((s, i) => `<div class="${i <= idx ? 'done' : ''}">${esc(s)}</div>`).join('');
+  // Subsanación
+  fixFiles = []; $('#fix-files').value = ''; $('#fix-list').innerHTML = ''; $('#fix-comment').value = '';
+  $('#fix-error').hidden = true; $('#fix-ok').hidden = true;
+  $('#fix').hidden = r.estado !== 'Observada';
+  $('#fix-form').hidden = false;
+  $('#fix-obs').textContent = r.comentario ? 'Observación: ' + r.comentario : 'Revise el correo que le enviamos con el detalle de la observación.';
+  $('#r-subsanada').hidden = r.estado !== 'Subsanada';
   $('#result').hidden = false;
 }
+
+/* ---------- Subsanar observación ---------- */
+let lastLookup = null;
+let fixFiles = [];
+$$('.fix-max').forEach(e => e.textContent = CONFIG.MAX_ADJUNTOS_MB);
+$('#fix-files').onchange = e => {
+  fixFiles = [...e.target.files];
+  $('#fix-list').innerHTML = fixFiles.map(f => `<li><span>${esc(f.name)}</span><span>${(f.size / 1048576).toFixed(2)} MB</span></li>`).join('');
+};
+$('#fix-form').onsubmit = async e => {
+  e.preventDefault();
+  const err = $('#fix-error'); err.hidden = true;
+  const fail = m => { err.textContent = m; err.hidden = false; };
+  if (!lastLookup) return fail('Vuelva a consultar su BL.');
+  if (!fixFiles.length) return fail('Adjunte al menos un documento.');
+  const total = fixFiles.reduce((s, f) => s + f.size, 0);
+  if (total > CONFIG.MAX_ADJUNTOS_MB * 1048576) return fail(`Los archivos superan ${CONFIG.MAX_ADJUNTOS_MB} MB.`);
+  const btn = $('#fix-btn'); btn.disabled = true; btn.textContent = 'Enviando…';
+  try {
+    const body = {
+      action: 'subsanar', bl: lastLookup.bl, ruc: lastLookup.ruc,
+      comentario: $('#fix-comment').value.trim(),
+      adjuntos: await Promise.all(fixFiles.map(async f => ({ categoria: 'SUBSANACION', nombre: f.name, tipo: f.type, base64: await toBase64(f) })))
+    };
+    let res;
+    if (CONFIG.API_URL) {
+      res = await (await fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })).json();
+    } else {
+      await new Promise(r => setTimeout(r, 700)); res = { ok: true };
+    }
+    if (!res.ok) throw new Error(res.error || 'No se pudo enviar la subsanación.');
+    $('#fix').hidden = true; $('#fix-ok').hidden = false;
+    const b = $('#r-badge'); b.textContent = 'Subsanada'; b.className = 'badge Subsanada';
+  } catch (ex) {
+    fail(ex.message === 'Failed to fetch' ? 'No hay conexión con el servidor. Intente nuevamente.' : ex.message);
+  } finally { btn.disabled = false; btn.textContent = 'Enviar subsanación'; }
+};
 </script>
 </body>
 </html>
