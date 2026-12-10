@@ -556,7 +556,7 @@ const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwl9pnJE76Ku5OpDv1Z__0t1YimZZpDOmrPDK6fcLvMBRFKElxoMI2RikvshxSFpxLdjQ/exec',
   EMPRESA: 'Ian Taylor Perú S.A.C.',
   CORREO_CONTACTO: 'docperu@iantaylor.com',
-  TELEFONO: '(01) 6155000',
+  TELEFONO: '(01) 615-5000 – opción 3',
   MAX_ADJUNTOS_MB: 15,
 
   PAGO: {
@@ -624,7 +624,8 @@ const CONFIG = {
       'Lista de empaque.', 'Carta del embarcador o proveedor.', 'Acta de reconocimiento previo.',
       'Volante de despacho para el caso de mercancías en contenedor; para mercancía a granel, certificado de peso.',
       'Guía de remisión para el manifiesto de salida.' ] },
-    { campo: 'Número de contenedor o precinto', tipo: 'contenedor', docs: [
+    { campo: 'Número de contenedor o precinto', tipo: 'contenedor', diceOpcional: true,
+      ayuda: 'Precintos: si no tenía precinto deje "Dice" vacío. Si son varios, sepárelos con / (ej. 123456 / 789012).', docs: [
       'Documento de transporte.',
       'Volante de despacho emitido por el almacén aduanero, ticket de balanza, ticket de salida o de movimiento de contenedores.' ] },
     { campo: 'Puerto', tipo: 'simple', docs: [ 'Carta del embarcador.', 'Documento de transporte.' ] },
@@ -848,8 +849,9 @@ function cuerpo(tipo, r, id) {
         <label><input type="radio" name="ap-${id}" value="uno" checked> Un solo contenedor / todo el BL</label>
         <label><input type="radio" name="ap-${id}" value="varios"> Varios contenedores (corrección por contenedor)</label>
       </div>
+      ${r && r.ayuda ? `<div class="hint" style="margin-bottom:8px">${esc(r.ayuda)}</div>` : ''}
       <div class="uno">
-        <div class="p3 head"><div>Contenedor <span class="opt">(opcional)</span></div><div>Dice</div><div>Debe decir</div></div>
+        <div class="p3 head"><div>Contenedor <span class="opt">(opcional)</span></div><div>Dice${r && r.diceOpcional ? ' <span class="opt">(vacío si no tenía)</span>' : ''}</div><div>Debe decir</div></div>
         <div class="p3"><input class="u-cont" placeholder="Ej. CMAU1234567" style="text-transform:uppercase"><input class="u-dice" placeholder="Dice"><input class="u-debe" placeholder="Debe decir"></div>
       </div>
       <div class="varios" hidden>
@@ -867,7 +869,7 @@ function cuerpo(tipo, r, id) {
 
 function addContRow(div, c = '', d = '', e = '') {
   const tr = document.createElement('tr');
-  tr.innerHTML = `<td><input class="v-cont" style="text-transform:uppercase" placeholder="CMAU1234567"></td><td><input class="v-dice"></td><td><input class="v-debe"></td><td><button type="button" class="rm" title="Quitar">×</button></td>`;
+  tr.innerHTML = `<td><input class="v-cont" style="text-transform:uppercase" placeholder="CMAU1234567"></td><td><input class="v-dice" placeholder="Dice"></td><td><input class="v-debe" placeholder="Debe decir"></td><td><button type="button" class="rm" title="Quitar">×</button></td>`;
   $('.v-cont', tr).value = c; $('.v-dice', tr).value = d; $('.v-debe', tr).value = e;
   $('.rm', tr).onclick = () => tr.remove();
   $('.ctable tbody', div).appendChild(tr);
@@ -931,15 +933,19 @@ function getBloques() {
       if (!items.length) error = error || `${nombre}: indique qué cambia (nombre, dirección o ambos).`;
     } else if (tipo === 'contenedor') {
       const varios = $('.ap input:checked', div).value === 'varios';
+      const opc = !!(r && r.diceOpcional);
+      const norm = v => opc ? v.replace(/\s*[;\/|]\s*/g, ' / ').trim() : v;
+      const vacio = opc ? '(SIN PRECINTO)' : '';
       if (!varios) {
-        const c = $('.u-cont', div).value.trim().toUpperCase(), dice = $('.u-dice', div).value.trim(), debe = $('.u-debe', div).value.trim();
+        const c = $('.u-cont', div).value.trim().toUpperCase(), dice = norm($('.u-dice', div).value.trim()) || vacio, debe = norm($('.u-debe', div).value.trim());
         if (!dice || !debe) error = `${nombre}: complete lo que dice y lo que debe decir.`;
         else if (c && !CONT_RE.test(c)) error = `${nombre}: el contenedor ${c} no tiene un formato válido (4 letras y 7 números).`;
         items.push({ campo: nombre + (c ? ` – Cont. ${c}` : ''), actual: dice, correcto: debe });
       } else {
         $$('.ctable tbody tr', div).forEach(tr => {
-          const c = $('.v-cont', tr).value.trim().toUpperCase(), dice = $('.v-dice', tr).value.trim(), debe = $('.v-debe', tr).value.trim();
-          if (!c && !dice && !debe) return;
+          const c = $('.v-cont', tr).value.trim().toUpperCase(), diceRaw = norm($('.v-dice', tr).value.trim()), debe = norm($('.v-debe', tr).value.trim());
+          if (!c && !diceRaw && !debe) return;
+          const dice = diceRaw || vacio;
           if (!c || !dice || !debe) error = error || `${nombre}: cada contenedor debe tener número, lo que dice y lo que debe decir.`;
           else if (!CONT_RE.test(c)) error = error || `${nombre}: el contenedor ${c} no tiene un formato válido (4 letras y 7 números).`;
           items.push({ campo: `${nombre} – Cont. ${c}`, actual: dice, correcto: debe });
